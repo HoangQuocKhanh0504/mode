@@ -1,0 +1,335 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes">
+    <title>Đừng mở quá sớm nhé</title>
+    <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,400;0,500;0,600;1,400&family=Inter:wght@300;400;500;600&display=swap" rel="stylesheet">
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            background: linear-gradient(145deg, #f9f5f0 0%, #f0e9e2 100%);
+            font-family: 'Inter', sans-serif;
+            color: #2c2418;
+            line-height: 1.5;
+            padding: 2rem 1rem;
+            min-height: 100vh;
+        }
+
+        /* hiệu ứng nền nhẹ */
+        .bg-texture {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            pointer-events: none;
+            background-image: radial-gradient(#d4c5b5 1px, transparent 1px);
+            background-size: 32px 32px;
+            opacity: 0.25;
+            z-index: 0;
+        }
+
+        .container {
+            max-width: 780px;
+            margin: 0 auto;
+            position: relative;
+            z-index: 2;
+            background: rgba(255, 253, 250, 0.92);
+            backdrop-filter: blur(2px);
+            border-radius: 2rem;
+            box-shadow: 0 25px 45px -12px rgba(0,0,0,0.2), 0 2px 6px rgba(0,0,0,0.05);
+            padding: 2rem 1.8rem;
+            border: 1px solid #fff6ed;
+        }
+
+        /* header với tên */
+        .letter-head {
+            text-align: center;
+            margin-bottom: 2rem;
+            border-bottom: 1px dashed #e3cfbc;
+            padding-bottom: 1.5rem;
+        }
+
+        .to-name {
+            font-family: 'Playfair Display', serif;
+            font-size: 2.2rem;
+            font-weight: 500;
+            letter-spacing: -0.5px;
+            color: #b26b3c;
+            margin-bottom: 0.4rem;
+        }
+
+        .sub {
+            font-size: 0.85rem;
+            color: #9e7b63;
+            letter-spacing: 1px;
+            text-transform: uppercase;
+        }
+
+        /* nội dung chính */
+        .message {
+            font-family: 'Playfair Display', serif;
+            font-weight: 400;
+            font-size: 1.18rem;
+            line-height: 1.65;
+            color: #2f2a24;
+        }
+
+        .message p {
+            margin-bottom: 1.5rem;
+        }
+
+        .message .regret {
+            background: #fff2ea;
+            padding: 1.2rem 1.5rem;
+            border-radius: 1.5rem;
+            margin: 1.8rem 0;
+            border-left: 5px solid #c1865b;
+            font-style: italic;
+        }
+
+        .message .sorry {
+            font-weight: 600;
+            background: #f3ede8;
+            display: inline-block;
+            padding: 0.2rem 0.6rem;
+            border-radius: 20px;
+            font-size: 0.95rem;
+        }
+
+        .heart-break {
+            text-align: center;
+            font-size: 1.8rem;
+            margin: 1rem 0 0.5rem;
+            letter-spacing: 6px;
+            color: #c1865b;
+        }
+
+        .signature {
+            margin-top: 2.2rem;
+            text-align: right;
+            font-family: 'Inter', sans-serif;
+            border-top: 1px solid #e3cfbc;
+            padding-top: 1.8rem;
+            font-size: 0.95rem;
+            font-style: normal;
+            color: #5f4c38;
+        }
+
+        .signature .name {
+            font-family: 'Playfair Display', serif;
+            font-size: 1.2rem;
+            font-weight: 500;
+            margin-top: 0.3rem;
+        }
+
+        /* nút xin lỗi đặc biệt */
+        .apology-btn {
+            display: flex;
+            justify-content: center;
+            margin: 2rem 0 1rem;
+        }
+
+        .btn-sorry {
+            background: #d9c5b4;
+            border: none;
+            padding: 0.8rem 2rem;
+            border-radius: 60px;
+            font-family: 'Inter', sans-serif;
+            font-weight: 500;
+            font-size: 0.9rem;
+            color: #3e2c1f;
+            cursor: pointer;
+            transition: all 0.25s ease;
+            box-shadow: 0 2px 5px rgba(0,0,0,0.05);
+            backdrop-filter: blur(2px);
+        }
+
+        .btn-sorry:hover {
+            background: #b68b6c;
+            color: white;
+            transform: scale(1.02);
+            box-shadow: 0 8px 18px rgba(128, 78, 40, 0.15);
+        }
+
+        /* modal xin lỗi chi tiết */
+        .modal {
+            display: none;
+            position: fixed;
+            top: 0; left: 0;
+            width: 100%; height: 100%;
+            background-color: rgba(30, 20, 15, 0.75);
+            backdrop-filter: blur(4px);
+            justify-content: center;
+            align-items: center;
+            z-index: 1000;
+            font-family: 'Inter', sans-serif;
+        }
+
+        .modal-content {
+            background: #fffbf7;
+            max-width: 460px;
+            width: 88%;
+            border-radius: 2rem;
+            padding: 2rem 1.8rem;
+            position: relative;
+            text-align: center;
+            box-shadow: 0 35px 50px -20px rgba(0,0,0,0.4);
+            border: 1px solid #ffe3d4;
+        }
+
+        .modal-content h3 {
+            font-family: 'Playfair Display', serif;
+            font-size: 1.7rem;
+            color: #b45f2e;
+            margin-bottom: 1rem;
+        }
+
+        .modal-content p {
+            margin: 1rem 0;
+            line-height: 1.5;
+            color: #3c2d21;
+        }
+
+        .close-modal {
+            background: #d9c2b0;
+            border: none;
+            padding: 0.6rem 1.5rem;
+            border-radius: 40px;
+            font-weight: 500;
+            margin-top: 1rem;
+            cursor: pointer;
+            transition: 0.2s;
+        }
+
+        .close-modal:hover {
+            background: #b3774f;
+            color: white;
+        }
+
+        /* responsive */
+        @media (max-width: 550px) {
+            .container {
+                padding: 1.5rem;
+            }
+            .to-name {
+                font-size: 1.8rem;
+            }
+            .message {
+                font-size: 1rem;
+            }
+        }
+
+        /* hiệu ứng nhẹ cho chữ */
+        .fade-in {
+            animation: fadeInUp 0.8s ease-out;
+        }
+
+        @keyframes fadeInUp {
+            from {
+                opacity: 0;
+                transform: translateY(18px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        .footnote {
+            text-align: center;
+            font-size: 0.7rem;
+            margin-top: 1.5rem;
+            color: #ab8b71;
+        }
+    </style>
+</head>
+<body>
+<div class="bg-texture"></div>
+<div class="container fade-in">
+    <div class="letter-head">
+        <div class="to-name">Gửi Tiên</div>
+        <div class="sub">Những dòng này viết từ trái tim đang rất nhớ em</div>
+    </div>
+
+    <div class="message">
+        <p>Tiên à, anh không biết bắt đầu từ đâu nữa. Những ngày qua, anh sống trong cảm giác trống trải và dày vò. Anh đã khiến em tổn thương, anh đã lớn tiếng, anh đã quát mắng em – dù trong lòng anh chưa bao giờ muốn điều đó. Anh sai rồi, anh biết.</p>
+
+        <p>Nhưng có lẽ em không hiểu, cái cách anh trở nên tệ bạc ấy là lối thoát duy nhất anh nghĩ ra vào lúc tuyệt vọng. Vì anh không còn cách nào khác để che giấu nỗi tủi thân, để khỏi gục ngã trước mặt em. Em biết không, những lúc em đi đâu, đi lâu, không một lời thông báo, em bỏ mặc anh chờ đợi mà chẳng biết em ổn không. Còn anh, anh làm gì cũng thông báo cho em, từ bữa cơm đến việc đi chơi cùng bạn. Anh chẳng giấu em điều gì. Thế mà những lúc em bận đột ngột, em không nói, anh tôn trọng, anh chẳng trách. Nhưng sao em lại quên anh ở một góc vô định lâu đến vậy?</p>
+
+        <div class="regret">
+            "Anh sai thật, anh đã mắng em, đã làm em khóc. Nhưng anh cũng chỉ là con người, cũng biết đau khi bị bỏ rơi. Anh chỉ muốn em nhìn thấy anh, chỉ một lần thôi, chứ không phải lúc nào cũng là người chủ động báo tin."
+        </div>
+
+        <p>Anh đã cố tỏ ra mạnh mẽ, nhưng thực ra bên trong anh yếu đuối lắm. Những lúc em im lặng không thông báo, anh tự hỏi liệu mình có còn quan trọng với em nữa không. Rồi anh giận dữ, rồi anh sai lầm. Anh cố trở nên thật tệ để em ghét anh, để em rời đi mà không phải níu kéo, bởi vì anh nghĩ khi đó em sẽ không còn làm anh tổn thương thêm nữa. Nhưng sau tất cả, anh chỉ thấy mình cô độc và hối hận vô cùng.</p>
+
+        <p>Anh xin lỗi, Tiên. Thật lòng xin lỗi vì đã không kiểm soát được cảm xúc, vì đã buông lời nặng nề với em. Và anh cũng xin lỗi vì đã không đủ dũng cảm để nói ra nỗi cô đơn của mình mà chọn cách phá hủy tất cả. Nếu có thể quay lại, anh muốn ôm em và thì thầm rằng: 'Đừng bỏ rơi anh, đừng im lặng khi đi xa, anh nhớ em lắm.'</p>
+
+        <div class="heart-break">💔 🥀</div>
+
+        <p>Anh không mong em tha thứ, cũng không dám cầu xin quay lại. Anh chỉ muốn em biết rằng: mỗi lời anh nặng lời với em đều là tự cắt vào lòng mình. Anh vẫn luôn nhớ những lúc em cười, ánh mắt em dịu dàng. Và anh hối hận vì đã để mất em theo cách tồi tệ nhất.</p>
+    </div>
+
+    <div class="apology-btn">
+        <button class="btn-sorry" id="showApologyModal">🌸 Em có thể nghe anh nói thêm một lời xin lỗi nữa không?</button>
+    </div>
+
+    <div class="signature">
+        Từ người từng yêu em bằng tất cả chân thành,<br>
+        <div class="name">— Anh (người đã sai) —</div>
+    </div>
+    <div class="footnote">* Những dòng này không phải để biện minh, chỉ là nỗi lòng anh chưa kịp nói.</div>
+</div>
+
+<!-- Modal xin lỗi chi tiết -->
+<div id="sorryModal" class="modal">
+    <div class="modal-content">
+        <h3>Anh xin lỗi, Tiên!</h3>
+        <p>Anh xin lỗi vì đã lớn tiếng, đã làm em tổn thương. Anh sai thật sự. Em không đáng phải nhận những lời nặng nề ấy, dù cho em có lúc vô tâm hay quên thông báo.</p>
+        <p>Anh cũng tủi thân lắm, nhưng anh không được phép trút giận lên em. Anh ước gì mình đã bình tĩnh hơn, đã nói ra nỗi buồn thay vì la hét. Hành động của anh thật trẻ con và đáng trách.</p>
+        <p>Và anh cũng xin lỗi vì đã giả vờ trở nên tệ bạc, vì sợ rằng nếu anh tốt, em vẫn sẽ bỏ rơi anh như những lần im lặng kia. Nhưng không có lý do nào biện minh cho việc anh làm em đau. Anh hứa sẽ học cách yêu thương và bày tỏ nỗi lòng lành mạnh hơn. Mong một ngày nào đó, em có thể tha thứ cho con người yếu đuối và vụng về này.</p>
+        <button class="close-modal" onclick="closeModal()">Đã hiểu, hãy chữa lành nhé 🌧️</button>
+    </div>
+</div>
+
+<script>
+    // Mở modal khi nhấn nút xin lỗi
+    const modal = document.getElementById('sorryModal');
+    const btn = document.getElementById('showApologyModal');
+
+    btn.onclick = function() {
+        modal.style.display = 'flex';
+        // thêm hiệu ứng nhẹ cho modal content
+        const modalContent = document.querySelector('.modal-content');
+        modalContent.style.animation = 'fadeInUp 0.3s ease';
+    }
+
+    // đóng modal khi click ra ngoài (nền modal)
+    window.onclick = function(event) {
+        if (event.target === modal) {
+            modal.style.display = 'none';
+        }
+    }
+
+    function closeModal() {
+        modal.style.display = 'none';
+    }
+
+    // Thêm chút tương tác nhẹ cho nút (tạo tiếng tim đập ảo)
+    const btnSorry = document.querySelector('.btn-sorry');
+    btnSorry.addEventListener('click', function(e) {
+        // chỉ mở modal, không cần thêm hành động khác, nhưng giữ rung nhẹ
+        btnSorry.style.transform = 'scale(0.98)';
+        setTimeout(() => {
+            btnSorry.style.transform = '';
+        }, 120);
+    });
+</script>
+</body>
+</html>
